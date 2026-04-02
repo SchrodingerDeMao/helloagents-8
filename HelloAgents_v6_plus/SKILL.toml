@@ -1,0 +1,5 @@
+[interface]
+display_name = "HelloAgents_v6_plus"
+short_description = "多代理分工增强（v6_plus）：阶段/命令 + 输出SSOT + 脚本化方案包链路（含内嵌 plan->issues CSV 导出）+ multi_agent 角色编排（含 monitor）+ Plan B lane 并行补丁模式（主代理合入/验收/提交）"
+brand_color = "#5B7CFA"
+default_prompt = ""

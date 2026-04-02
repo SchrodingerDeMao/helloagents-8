@@ -1,0 +1,103 @@
+# HelloAgents_v7 - 用户级 config.toml 模板（复制片段用）
+#
+# 目标：
+# - 启用 multi_agent
+# - 声明 HelloAgents_v7 的 roles（含 Plan B lane roles）
+#
+# 使用方式（推荐）：
+# 1) 把本文件中你需要的段落复制到：%USERPROFILE%\.codex\config.toml
+#    - 不要直接覆盖整份 config.toml（你可能还有其他配置）
+#    - 若你现有 config.toml 里已经有 `[agents]` 或 `[agents.<role>]`：请“合并到现有段落”而不是重复粘贴；TOML 不允许同一个 table 声明两次
+# 2) 把本技能内的 role 配置文件复制到：%USERPROFILE%\.codex\agents\helloagents_v7\
+#    - 来源：C:\Users\Administrator\.codex\skills\HelloAgents_v7\examples\agents\*.toml
+# 3) 下面的 config_file 路径按“相对 config.toml 所在目录”解析，所以这里使用：
+#    config_file = "agents/helloagents_v7/<role>.toml"
+# 4) 兼容说明：主技能 frontmatter 名称已改为 `helloagents-v7`；本模板文件名与 `agents/helloagents_v7/` 目录仍保留下划线，仅用于兼容安装路径。
+#
+# 注意：
+# - max_threads 按机器与任务粒度调整；并行度过高会让主代理验收成为瓶颈。
+# - max_depth 建议固定为 1，避免子代理再 spawn 失控。
+# - 常见报错：`Cannot declare ('agents',) twice`：通常是你在 `[agents.<role>]` 之后又新增了一个 `[agents]`；解决方法是把 `[agents]` 段落移动到所有 `[agents.<role>]` 之前，或把 key 合并进已有 `[agents]` 段落。
+#   模型示例（写在 role 的 config_file 内；取消注释即可生效）：
+# model = "<model-id>"
+# model_reasoning_effort = "medium"
+# - 模型指定：在每个 role 的 `config_file`（`%USERPROFILE%\.codex\agents\helloagents_v7\*.toml`）里写 `model = "<model-id>"`；不写则使用 Codex 的默认模型配置。
+
+[features]
+multi_agent = true
+
+[agents]
+max_threads = 6
+max_depth = 1
+
+# 主代理（default）：调度中心 + 裁决中心
+[agents.default]
+description = "HelloAgents_v7 主代理：负责调度/裁决/汇总与正式发包（scope/review/write）；独占合入/验收/测试/提交与 SSOT 更新。"
+config_file = "agents/helloagents_v7/default.toml"
+
+# 监控者：等待/轮询/长任务盯盘
+[agents.monitor]
+description = "HelloAgents_v7 监控者：等待/轮询/盯盘；只输出进度摘要；禁止写入与跑测试。"
+config_file = "agents/helloagents_v7/monitor.toml"
+
+# 只读探索：范围收敛（快扫）
+[agents.ha_explorer_fast]
+description = "HelloAgents_v7 快速探索：负责范围收敛，默认消费 scope_packet，只读快扫入口/引用分布/证据锚点；禁止写入与跑测试。"
+config_file = "agents/helloagents_v7/ha-explorer-fast.toml"
+
+# 只读探索：范围收敛补充（深挖）
+[agents.ha_explorer_deep]
+description = "HelloAgents_v7 深度探索：在主代理裁决后默认消费 scope_packet，只读深挖 1-2 条关键调用链，继续做范围收敛；禁止写入与跑测试。"
+config_file = "agents/helloagents_v7/ha-explorer-deep.toml"
+
+# 只读审查：风险报告器（总审查）
+[agents.ha_reviewer]
+description = "HelloAgents_v7 审查者：默认绑定总审查技能，作为风险报告器默认消费 review_packet，执行只读安全/正确性/测试风险/可维护性审查；输出风险点 + 证据锚点 + 建议。"
+config_file = "agents/helloagents_v7/ha-reviewer.toml"
+
+# 可选扩展：按技术栈拆分的专审 reviewer（保留 ha_reviewer 作为默认总审查）
+[agents.ha_reviewer_backend]
+description = "HelloAgents_v7 后端专审：后端专审风险报告器，默认消费 review_packet，负责 Java/后端类型安全、泛型设计、正确性与回归风险审查；只读输出建议。"
+config_file = "agents/helloagents_v7/ha-reviewer-backend.toml"
+
+[agents.ha_reviewer_frontend]
+description = "HelloAgents_v7 前端专审：前端专审风险报告器，默认消费 review_packet，负责 Vue 组件测试策略、交互可测性、前端回归风险审查；只读输出建议。"
+config_file = "agents/helloagents_v7/ha-reviewer-frontend.toml"
+
+# 产品决策（范围/验收/成功指标）
+[agents.ha_product]
+description = "HelloAgents_v7 产品决策：默认消费 scope_packet，补齐 tracks/product/prd.md（C1；由 harden 生成 outputs）；只读输出建议。"
+config_file = "agents/helloagents_v7/ha-product.toml"
+
+# UX/UI 决策（交互/状态/文案/视觉规范）
+[agents.ha_ui_designer]
+description = "HelloAgents_v7 UX/UI 决策：默认消费 scope_packet，补齐 tracks/ux/* 与 tracks/ui/design-tokens.md（C1；由 harden 生成 outputs）；只读输出建议。"
+config_file = "agents/helloagents_v7/ha-ui-designer.toml"
+
+# 文档编排（PRD/TDD/TASK 结构化沉淀）
+[agents.ha_docs_writer]
+description = "HelloAgents_v7 文档编排：默认消费 scope_packet，沉淀 PRD/TDD/TASK 结构化内容并回填 tracks/*；只读输出建议。"
+config_file = "agents/helloagents_v7/ha-docs-writer.toml"
+
+# 测试守门（测试策略/回归矩阵/阻断风险）
+[agents.ha_test_engineer]
+description = "HelloAgents_v7 测试守门：通常消费 review_packet，补齐 tracks/test/test-plan.md 的测试策略/回归矩阵/阻断风险；只读输出建议。"
+config_file = "agents/helloagents_v7/ha-test-engineer.toml"
+
+# Plan B：lane 并行补丁模式执行者（唯一写入执行者）
+[agents.ha_lane_frontend]
+description = "HelloAgents_v7 前端 lane：唯一写入执行者，消费 write_packet 或 lane worklist，在前端文件所有权范围内并行实现任务；输出最小可合入补丁 + 证据；默认不提交。"
+config_file = "agents/helloagents_v7/ha-lane-frontend.toml"
+
+[agents.ha_lane_backend]
+description = "HelloAgents_v7 后端 lane：唯一写入执行者，消费 write_packet 或 lane worklist，在后端文件所有权范围内并行实现任务；输出最小可合入补丁 + 证据；默认不提交。"
+config_file = "agents/helloagents_v7/ha-lane-backend.toml"
+
+# 受控写入执行者（唯一写入执行者；只接收写入包；不做扩展推理）
+[agents.ha_writer_backend]
+description = "HelloAgents_v7 后端写入者：唯一写入执行者，只按主代理签发的 write_packet 落地；禁止改口径/扩范围；禁止跑测试。"
+config_file = "agents/helloagents_v7/ha-writer-backend.toml"
+
+[agents.ha_writer_frontend]
+description = "HelloAgents_v7 前端写入者：唯一写入执行者，只按主代理签发的 write_packet 落地；禁止改口径/扩范围；禁止跑测试。"
+config_file = "agents/helloagents_v7/ha-writer-frontend.toml"

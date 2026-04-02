@@ -1,0 +1,5 @@
+[interface]
+display_name = "HelloAgents_v4"
+short_description = "非侵入一体化加强版：阶段/命令 + 输出SSOT + 脚本化方案包链路"
+brand_color = "#5B7CFA"
+default_prompt = ""

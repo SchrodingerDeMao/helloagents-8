@@ -1,0 +1,5 @@
+[interface]
+display_name = "HelloAgents_v3"
+short_description = "非侵入增强版：融合v2路由SSOT与v3阶段化/命令编排"
+brand_color = "#5B7CFA"
+default_prompt = ""

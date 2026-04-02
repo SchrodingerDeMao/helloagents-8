@@ -1,0 +1,7 @@
+[interface]
+display_name = "HelloAgents_v8"
+short_description = "方案C：文档先行、契约冻结、前后端并行实现、主代理统一收口"
+brand_color = "#4F7BFF"
+default_prompt = """
+优先使用 HelloAgents_v8 的方案 C 工作流：先评估是否需要完整方案包，再按文档先行、多代理并行、主代理收口的规则推进。
+"""

@@ -1,0 +1,5 @@
+[interface]
+display_name = "HelloAgents_v7"
+short_description = "多代理编排：阶段路由、方案包、issues CSV、受控并行写入与 Plan B lane"
+brand_color = "#5B7CFA"
+default_prompt = ""

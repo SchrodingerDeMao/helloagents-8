@@ -1,0 +1,7 @@
+%% Track: 前端交互流程图
+flowchart TD
+  ENTRY([页面入口]) --> LOAD[加载页面/初始化数据]
+  LOAD --> ACTION[用户关键交互]
+  ACTION --> RESULT{是否成功?}
+  RESULT -- 是 --> SUCCESS[成功反馈/状态刷新]
+  RESULT -- 否 --> FAIL[错误提示/重试路径]

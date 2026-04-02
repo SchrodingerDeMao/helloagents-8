@@ -1,0 +1,7 @@
+%% Track: 产品业务流程图
+flowchart TD
+  START([开始]) --> STEP1[补充主业务步骤]
+  STEP1 --> DECISION{是否存在分支/异常?}
+  DECISION -- 是 --> ERROR[补充异常/回流路径]
+  DECISION -- 否 --> END([结束])
+  ERROR --> END

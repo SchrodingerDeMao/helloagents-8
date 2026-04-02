@@ -1,0 +1,81 @@
+# HelloAgents_v6_plus - Codex multi_agent 参考配置（示例）
+#
+# 用途：启用 multi_agent + 定义多角色分工（agent roles）+ 对齐 v6_plus 标准能力：
+# - agents.max_depth = 1（基线，避免子代理再 spawn 造成失控）
+# - 内置 monitor 角色：用于等待/轮询/长任务盯盘（输出摘要）
+# - 推荐 explorer 拆分：ha_explorer_fast / ha_explorer_deep
+#
+# 放置位置（二选一）：
+# 1) 用户级：%USERPROFILE%\.codex\config.toml  （推荐：跨项目复用）
+# 2) 项目级：<repo>\.codex\config.toml        （注意：仅在“信任项目”后生效）
+#
+# 注意：
+# - roles 的 config_file 相对路径以“声明该 role 的 config.toml 文件所在目录”为基准解析。
+# - 如果你把 roles 写在用户级 config.toml，推荐把 role 配置文件放到：%USERPROFILE%\.codex\agents\
+# - 如果你把 roles 写在项目级 .codex/config.toml，推荐把 role 配置文件放到：<repo>\.codex\agents\
+# - TOML 顺序要求：先写 `[agents]`，再写 `[agents.<role>]`；不要在 `[agents.<role>]` 之后再次出现一个 `[agents]`，否则可能报错 “Cannot declare ('agents',) twice”。
+#   模型示例（写在 role 的 config_file 内；取消注释即可生效）：
+# model = "<model-id>"
+# model_reasoning_effort = "medium"
+# - 指定模型：在每个 role 的 `config_file`（例如 `agents/ha-explorer-fast.toml`）里取消注释 `model = "<model-id>"`；不写则使用 Codex 默认模型配置。
+
+[features]
+multi_agent = true
+
+[agents]
+# 同时打开的子代理线程上限（根据机器性能与任务粒度调整）
+max_threads = 6
+# 允许的嵌套深度上限（根会话 depth=0；官方默认=1，v6 显式写死为 1）
+max_depth = 1
+
+# 主代理：编排者（默认角色）
+[agents.default]
+description = "HelloAgents 主代理：负责需求/决策/汇总；默认执行写入与验收；测试/构建/回归只由主代理串行执行。"
+
+# 监控者：等待/轮询/长任务盯盘
+[agents.monitor]
+description = "HelloAgents 监控者：专注等待/轮询/长任务盯盘；只输出进度摘要；禁止写入与跑测试。"
+config_file = "agents/monitor.toml"
+
+# 只读探索：快速锚点核验（快扫）
+[agents.ha_explorer_fast]
+description = "HelloAgents 快速探索：只读快扫入口/引用分布/证据锚点存在性；输出短结论 + 可验证证据；禁止写入与跑测试。"
+config_file = "agents/ha-explorer-fast.toml"
+
+# 只读探索：关键路径深挖（深挖）
+[agents.ha_explorer_deep]
+description = "HelloAgents 深度探索：只读深挖 1-2 条关键调用链/权限链路；输出证据锚点与结论；禁止写入与跑测试。"
+config_file = "agents/ha-explorer-deep.toml"
+
+# 只读审查：安全/正确性/测试风险/可维护性
+[agents.ha_reviewer]
+description = "HelloAgents 审查者：只读审查安全/正确性/测试风险/可维护性；输出风险点 + 证据锚点 + 建议。"
+config_file = "agents/ha-reviewer.toml"
+
+# 产品决策（范围/验收/成功指标）
+[agents.ha_product]
+description = "HelloAgents 产品决策：补齐 why.md 的产品分析/验收与验证；只读输出建议，禁止写入。"
+config_file = "agents/ha-product.toml"
+
+# UX/UI 决策（交互/状态/文案/视觉规范）
+[agents.ha_ui_designer]
+description = "HelloAgents UX/UI 决策：补齐 why.md 的 UX/UI 章节；只读输出建议，禁止写入。"
+config_file = "agents/ha-ui-designer.toml"
+
+# Plan B：lane 并行补丁模式执行者（并行实现；主代理合入/验收/测试/提交）
+[agents.ha_lane_frontend]
+description = "HelloAgents 前端 lane：Plan B 并行实现前端任务；输出最小可合入补丁 + 证据；默认不提交。"
+config_file = "agents/ha-lane-frontend.toml"
+
+[agents.ha_lane_backend]
+description = "HelloAgents 后端 lane：Plan B 并行实现后端任务；输出最小可合入补丁 + 证据；默认不提交。"
+config_file = "agents/ha-lane-backend.toml"
+
+# 受控写入执行者（只接收写入包；不做扩展推理）
+[agents.ha_writer_backend]
+description = "HelloAgents 后端写入者：只按主代理提供的写入包落地；禁止改口径/扩范围；遇冲突立即停止回报。"
+config_file = "agents/ha-writer-backend.toml"
+
+[agents.ha_writer_frontend]
+description = "HelloAgents 前端写入者：只按主代理提供的写入包落地；禁止改口径/扩范围；遇冲突立即停止回报。"
+config_file = "agents/ha-writer-frontend.toml"
