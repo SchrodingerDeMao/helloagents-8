@@ -1,0 +1,9 @@
+plan_version=v2
+task_source=helloagents/plan_v2/202603161108_demo-status-sync/tracks/integration/fe-be-contract.md
+export_mode=interface_matrix
+heading_count_###=1
+issues_rows=1
+split_checkbox=false
+matched=YES
+sanitized_cells=0
+rejected_cells=0

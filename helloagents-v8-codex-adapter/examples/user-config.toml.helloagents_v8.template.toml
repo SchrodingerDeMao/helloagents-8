@@ -1,0 +1,72 @@
+# HelloAgents_v8 - 用户级 config.toml 片段（示例）
+# 合并到 `%USERPROFILE%/.codex/config.toml`
+# `config_file` 按 `config.toml` 所在目录解析，因此统一指向 `agents/helloagents_v8/*.toml`
+# 若使用安装脚本，会同时同步 `agents/helloagents_v8/*.toml` 与 `skills/helloagents-v8/*`
+# 默认自动并行的只读角色通常包含：`monitor` / `ha_explorer_fast` / `ha_explorer_deep` / `ha_product` / `ha_ui_designer` / `ha_docs_writer` / `ha_test_engineer` / `ha_reviewer` / `ha_prototype_reviewer`
+# 当 owner=`prototype_frontend` 时，由 `ha_prototype_writer` 独占原型源码工程目录写入
+
+[features]
+multi_agent = true
+
+[agents]
+max_threads = 6
+max_depth = 1
+
+[agents.default]
+description = "HelloAgents_v8 主代理：方案包定稿、发包、验收、测试。"
+
+[agents.monitor]
+description = "HelloAgents_v8 监控者：等待/轮询/盯盘。"
+config_file = "agents/helloagents_v8/monitor.toml"
+
+[agents.ha_explorer_fast]
+description = "HelloAgents_v8 快速探索：证据锚点与范围收敛。"
+config_file = "agents/helloagents_v8/ha-explorer-fast.toml"
+
+[agents.ha_explorer_deep]
+description = "HelloAgents_v8 深度探索：关键链路深挖。"
+config_file = "agents/helloagents_v8/ha-explorer-deep.toml"
+
+[agents.ha_product]
+description = "HelloAgents_v8 产品决策：PRD、业务流程、验收口径。"
+config_file = "agents/helloagents_v8/ha-product.toml"
+
+[agents.ha_ui_designer]
+description = "HelloAgents_v8 UI/UX：交互流程、原型规范、页面状态、前端实现要点。"
+config_file = "agents/helloagents_v8/ha-ui-designer.toml"
+
+[agents.ha_docs_writer]
+description = "HelloAgents_v8 文档编排：前端实现文档、后端接口文档、前后端对接文档。"
+config_file = "agents/helloagents_v8/ha-docs-writer.toml"
+
+[agents.ha_test_engineer]
+description = "HelloAgents_v8 测试守门：测试用例、测试步骤、回归范围与放行建议。"
+config_file = "agents/helloagents_v8/ha-test-engineer.toml"
+
+[agents.ha_prototype_reviewer]
+description = "HelloAgents_v8 原型专项评审：高保真原型交付、保真度、框架同步与放行风险。"
+config_file = "agents/helloagents_v8/ha-prototype-reviewer.toml"
+
+[agents.ha_reviewer]
+description = "HelloAgents_v8 审查者：release gate 风险、测试建议、契约缺口。"
+config_file = "agents/helloagents_v8/ha-reviewer.toml"
+
+[agents.ha_lane_backend]
+description = "HelloAgents_v8 后端 lane。"
+config_file = "agents/helloagents_v8/ha-lane-backend.toml"
+
+[agents.ha_lane_frontend]
+description = "HelloAgents_v8 前端 lane：按 `execution-packets/*.md` 实现正式前端文件。"
+config_file = "agents/helloagents_v8/ha-lane-frontend.toml"
+
+[agents.ha_writer_backend]
+description = "HelloAgents_v8 后端写入者。"
+config_file = "agents/helloagents_v8/ha-writer-backend.toml"
+
+[agents.ha_writer_frontend]
+description = "HelloAgents_v8 前端写入者：按 `execution-packets/*.md` 落地正式前端代码。"
+config_file = "agents/helloagents_v8/ha-writer-frontend.toml"
+
+[agents.ha_prototype_writer]
+description = "HelloAgents_v8 原型写入者：按 `execution-packets/*.md` 落地 `deliverables/prototype/**` 等原型源码工程目录。"
+config_file = "agents/helloagents_v8/ha-prototype-writer.toml"

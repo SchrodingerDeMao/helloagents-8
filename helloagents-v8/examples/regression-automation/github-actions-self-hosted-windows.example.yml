@@ -1,0 +1,37 @@
+name: helloagents-v8-regression-chain
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 18 * * 1-5'
+
+jobs:
+  regression-chain:
+    runs-on:
+      - self-hosted
+      - windows
+    env:
+      HELLOAGENTS_V8_ROOT: C:\Users\Administrator\.codex\skills\helloagents-v8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run regression chain
+        shell: pwsh
+        run: |
+          $workspace = Join-Path $env:RUNNER_TEMP ("ha_v8_regression_{0}" -f $env:GITHUB_RUN_ID)
+          $report = Join-Path $env:RUNNER_TEMP "helloagents-v8-regression-report.json"
+          python -X utf8 "$env:HELLOAGENTS_V8_ROOT\scripts\run_regression_chain.py" --workspace-dir $workspace --cleanup |
+            Out-File -FilePath $report -Encoding utf8
+          Get-Content $report
+
+      - name: Upload regression report
+        uses: actions/upload-artifact@v4
+        with:
+          name: helloagents-v8-regression-report
+          path: ${{ runner.temp }}/helloagents-v8-regression-report.json

@@ -1,0 +1,9 @@
+plan_version=v1
+task_source=helloagents/plan/202603161114_legacy-sync-compat/task.md
+export_mode=task_headings
+heading_count_###=18
+issues_rows=21
+split_checkbox=false
+matched=NO
+sanitized_cells=0
+rejected_cells=0
