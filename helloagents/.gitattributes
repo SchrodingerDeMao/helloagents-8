@@ -1,0 +1,15 @@
+# HelloAgents v9 skill line ending policy
+# 选择 CRLF，避免混合换行符导致的无意义 diff/合并冲突。
+
+*.md text eol=crlf
+*.py text eol=crlf
+*.toml text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.csv text eol=crlf
+*.sql text eol=crlf
+*.mmd text eol=crlf
+*.yml text eol=crlf
+*.yaml text eol=crlf
+.gitignore text eol=crlf
+.gitattributes text eol=crlf

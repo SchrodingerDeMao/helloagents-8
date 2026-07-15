@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="ha-plan-tree" content="v2"/>
+  <title>Plan Tree（{{FEATURE}}）</title>
+  <style>
+    :root {
+      --bg0: #050813;
+      --bg1: #0b1020;
+      --panel: rgba(15, 23, 42, 0.72);
+      --surface: rgba(15, 23, 42, 0.55);
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --border2: rgba(148, 163, 184, 0.30);
+      --accent: #60a5fa;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --match: rgba(250, 204, 21, 0.18);
+      --dim: rgba(148, 163, 184, 0.35);
+
+      --todo: #9ca3af;
+      --doing: #60a5fa;
+      --blocked: #f87171;
+      --done: #34d399;
+      --skipped: #22c55e;
+      --unknown: #a78bfa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "PingFang SC",
+        "Microsoft YaHei", "Noto Sans CJK SC", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(180deg, var(--bg1), var(--bg0));
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .topline {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 14px;
+      margin: 0;
+      font-weight: 650;
+      letter-spacing: 0.2px;
+    }
+
+    .brand .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.55);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .tab.active {
+      border-color: rgba(96, 165, 250, 0.6);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.10);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .controls input[type="search"] {
+      background: rgba(2, 6, 23, 0.55);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-width: 260px;
+      outline: none;
+    }
+
+    .controls button {
+      background: rgba(2, 6, 23, 0.55);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .controls button:hover {
+      border-color: var(--border2);
+    }
+
+    .controls label {
+      user-select: none;
+      font-size: 12px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 6px;
+    }
+
+    .controls input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent);
+    }
+
+    #banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.08);
+      color: #fecaca;
+      font-size: 12px;
+      display: none;
+    }
+
+    #banner code {
+      display: block;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      background: rgba(2, 6, 23, 0.55);
+      color: #fee2e2;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    main {
+      height: calc(100vh - 0px);
+    }
+
+    .workspace {
+      height: calc(100vh - 88px);
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .pane {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .viewport {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      position: relative;
+    }
+
+    .viewport.panning {
+      cursor: grab;
+      user-select: none;
+    }
+
+    .viewport.dragging {
+      cursor: grabbing;
+    }
+
+    .stage {
+      position: relative;
+      width: 1200px;
+      height: 800px;
+      padding: 30px;
+    }
+
+    svg.edges {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .nodes {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .edge {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.32);
+      stroke-width: 1.3;
+    }
+
+    .edge.xref {
+      stroke-dasharray: 6 6;
+      stroke: rgba(148, 163, 184, 0.28);
+    }
+
+    .node {
+      position: absolute;
+      width: 280px;
+      min-height: 56px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(2, 6, 23, 0.38);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+      padding: 10px 10px 10px 10px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .node.group {
+      background: rgba(15, 23, 42, 0.60);
+    }
+
+    .node.selected {
+      border-color: rgba(96, 165, 250, 0.72);
+      box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.12), 0 10px 28px rgba(0,0,0,0.22);
+    }
+
+    .node.match {
+      background: var(--match);
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .node.dim {
+      opacity: 0.35;
+    }
+
+    .toggle {
+      width: 18px;
+      height: 18px;
+      border-radius: 8px;
+      padding: 0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(2, 6, 23, 0.55);
+      color: var(--muted);
+      cursor: pointer;
+      flex: 0 0 auto;
+      margin-top: 2px;
+    }
+
+    .toggle:hover { border-color: var(--border2); }
+
+    .toggle::before { content: "▾"; font-size: 12px; }
+    .toggle.collapsed::before { content: "▸"; }
+
+    .toggle-spacer {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      flex: 0 0 auto;
+      margin-top: 2px;
+    }
+
+    .body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .line1 {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .sublabel {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text);
+      letter-spacing: 0.2px;
+      flex: 0 0 auto;
+    }
+
+    .taskid {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+
+    .state-TODO { border-left: 3px solid var(--todo); }
+    .state-DOING { border-left: 3px solid var(--doing); }
+    .state-BLOCKED { border-left: 3px solid var(--blocked); }
+    .state-DONE { border-left: 3px solid var(--done); }
+    .state-SKIPPED { border-left: 3px solid var(--skipped); }
+    .state-UNKNOWN { border-left: 3px solid var(--unknown); }
+
+    .badge.state-TODO { background: rgba(156, 163, 175, 0.10); }
+    .badge.state-DOING { background: rgba(96, 165, 250, 0.12); }
+    .badge.state-BLOCKED { background: rgba(248, 113, 113, 0.12); }
+    .badge.state-DONE { background: rgba(52, 211, 153, 0.10); }
+    .badge.state-SKIPPED { background: rgba(34, 197, 94, 0.10); }
+    .badge.state-UNKNOWN { background: rgba(167, 139, 250, 0.12); }
+
+    aside {
+      height: 100%;
+      overflow: auto;
+      padding: 12px;
+    }
+
+    .panel {
+      background: rgba(2, 6, 23, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 6px 10px;
+      font-size: 12px;
+    }
+
+    .kv .k { color: var(--muted); }
+    .kv .v { color: var(--text); word-break: break-word; }
+
+    .list {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body data-ha-plan-tree="v2">
+  <header>
+    <div class="topline">
+      <div class="brand">
+        <h1>Plan Map · {{FEATURE}}</h1>
+        <span class="sub">generated_at: <code>{{GENERATED_AT}}</code></span>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-view="module" type="button">模块</button>
+        <button class="tab" data-view="req" type="button">REQ</button>
+        <button class="tab" data-view="anchor" type="button">trace 锚点</button>
+        <button class="tab" data-view="task_id" type="button">task_id</button>
+      </div>
+      <div class="controls">
+        <input id="search" type="search" placeholder="搜索 task_node_id / task_id / notes / traceId" autocomplete="off"/>
+        <button id="clearSearch" type="button">清空</button>
+        <label><input id="onlyOpen" type="checkbox"/>仅看未完成</label>
+        <label><input id="showXref" type="checkbox"/>显示虚线关联</label>
+        <button id="zoomOut" type="button">-</button>
+        <button id="zoomReset" type="button">100%</button>
+        <button id="zoomIn" type="button">+</button>
+        <label><input id="panMode" type="checkbox"/>拖拽</label>
+        <button id="expandAll" type="button">全部展开</button>
+        <button id="collapseAll" type="button">全部折叠</button>
+      </div>
+    </div>
+    <div id="banner"></div>
+  </header>
+
+  <main>
+    <div class="workspace">
+      <section class="pane">
+        <div id="viewport" class="viewport">
+          <div id="stage" class="stage">
+            <svg id="edges" class="edges"></svg>
+            <div id="nodes" class="nodes"></div>
+          </div>
+        </div>
+      </section>
+      <section class="pane">
+        <aside>
+          <div class="panel">
+            <h3>概览</h3>
+            <div id="summary"></div>
+          </div>
+          <div class="panel">
+            <h3>详情</h3>
+            <div id="details" class="kv"></div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <script id="ha-plan-tree-data" type="application/json">{{PLAN_TREE_DATA_JSON}}</script>
+  <script>
+  (() => {
+    const q = (sel) => document.querySelector(sel);
+    const qa = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function clamp(n, min, max) {
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function safeUpper(v) {
+      return String(v || '').trim().toUpperCase();
+    }
+
+    const DONE = new Set(['DONE', 'SKIPPED']);
+
+    function isDoneState(state) {
+      return DONE.has(safeUpper(state));
+    }
+
+    const dataEl = q('#ha-plan-tree-data');
+    let DATA = {};
+    try {
+      DATA = JSON.parse((dataEl && dataEl.textContent) ? dataEl.textContent : '{}');
+    } catch (err) {
+      DATA = { version: 'v2', meta: {}, stats: {}, views: {} };
+    }
+
+    const viewport = q('#viewport');
+    const stage = q('#stage');
+    const edgesSvg = q('#edges');
+    const nodesDiv = q('#nodes');
+    const banner = q('#banner');
+    const summaryEl = q('#summary');
+    const detailsEl = q('#details');
+
+    const NODE_W = 280;
+    const NODE_H = 56;
+    const DX = 320;
+    const DY = 74;
+    const X_OFF = 40;
+    const Y_OFF = 40;
+
+    const state = {
+      view: 'module',
+      query: '',
+      onlyOpen: false,
+      showXref: false,
+      zoom: 1,
+      selected: '',
+      collapsedByView: new Map(),
+    };
+
+    function collapsedSet(view) {
+      if (!state.collapsedByView.has(view)) {
+        state.collapsedByView.set(view, new Set());
+      }
+      return state.collapsedByView.get(view);
+    }
+
+    function clearChildren(el) {
+      while (el && el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function kvRow(k, v) {
+      const key = document.createElement('div');
+      key.className = 'k';
+      key.textContent = k;
+      const val = document.createElement('div');
+      val.className = 'v';
+      val.textContent = v;
+      return [key, val];
+    }
+
+    function kvRowPre(k, v) {
+      const nodes = kvRow(k, v);
+      const val = nodes[1];
+      if (val) val.style.whiteSpace = 'pre-wrap';
+      return nodes;
+    }
+
+    function kvRowNodes(k, children) {
+      const key = document.createElement('div');
+      key.className = 'k';
+      key.textContent = k;
+      const val = document.createElement('div');
+      val.className = 'v';
+      (children || []).forEach((c) => { if (c) val.appendChild(c); });
+      return [key, val];
+    }
+
+    function codeEl(text) {
+      const el = document.createElement('code');
+      el.textContent = String(text || '');
+      return el;
+    }
+
+    function renderSummary() {
+      if (!summaryEl) return;
+      clearChildren(summaryEl);
+      const meta = DATA.meta || {};
+      const stats = DATA.stats || {};
+      const wrap = document.createElement('div');
+      wrap.className = 'kv';
+      const rows = [];
+      rows.push(...kvRow('version', String(DATA.version || 'v2')));
+      rows.push(...kvRow('@plan_topology', String(meta.plan_topology || '')));
+      rows.push(...kvRow('tasks', String(stats.tasks_total || 0)));
+      rows.push(...kvRow('open', String(stats.tasks_open || 0)));
+      rows.push(...kvRow('done', String(stats.tasks_done || 0)));
+      rows.push(...kvRow('missing REQ', String(stats.tasks_missing_req || 0)));
+      rows.push(...kvRow('missing 锚点', String(stats.tasks_missing_anchor || 0)));
+      rows.push(...kvRow('missing task_id', String(stats.tasks_missing_task_id || 0)));
+      rows.forEach((n) => wrap.appendChild(n));
+      summaryEl.appendChild(wrap);
+
+      const uncovered = (stats.uncovered_req || []).slice(0, 20);
+      const unknown = (stats.unknown_req_tokens || []).slice(0, 20);
+      const ledgerErrors = (stats.ledger_errors || []).slice(0, 20);
+
+      if (uncovered.length) {
+        const h = document.createElement('div');
+        h.style.marginTop = '10px';
+        h.style.fontSize = '12px';
+        h.style.color = 'var(--muted)';
+        h.textContent = '未覆盖 REQ（示例）';
+        summaryEl.appendChild(h);
+        const ul = document.createElement('ul');
+        ul.className = 'list';
+        uncovered.forEach((item) => {
+          const li = document.createElement('li');
+          li.textContent = String(item);
+          ul.appendChild(li);
+        });
+        summaryEl.appendChild(ul);
+      }
+
+      if (unknown.length) {
+        const h = document.createElement('div');
+        h.style.marginTop = '10px';
+        h.style.fontSize = '12px';
+        h.style.color = 'var(--muted)';
+        h.textContent = '未定义 REQ token（示例）';
+        summaryEl.appendChild(h);
+        const ul = document.createElement('ul');
+        ul.className = 'list';
+        unknown.forEach((item) => {
+          const li = document.createElement('li');
+          li.textContent = String(item);
+          ul.appendChild(li);
+        });
+        summaryEl.appendChild(ul);
+      }
+
+      if (ledgerErrors.length) {
+        const h = document.createElement('div');
+        h.style.marginTop = '10px';
+        h.style.fontSize = '12px';
+        h.style.color = 'var(--muted)';
+        h.textContent = '台账问题（示例）';
+        summaryEl.appendChild(h);
+        const ul = document.createElement('ul');
+        ul.className = 'list';
+        ledgerErrors.forEach((item) => {
+          const li = document.createElement('li');
+          li.textContent = String(item);
+          ul.appendChild(li);
+        });
+        summaryEl.appendChild(ul);
+      }
+    }
+
+    const FREEZE_PLACEHOLDERS = new Set(['', '[?]', 'TBD']);
+    const DEP_PLACEHOLDERS = new Set(['', '[?]', 'TBD', 'NONE']);
+
+    function splitMulti(raw, placeholders) {
+      const blocked = placeholders || new Set();
+      const seen = new Set();
+      const out = [];
+      String(raw || '')
+        .split(/[|,]/)
+        .map((s) => String(s || '').trim())
+        .filter((s) => s && !blocked.has(s.toUpperCase()))
+        .forEach((s) => {
+          if (seen.has(s)) return;
+          seen.add(s);
+          out.push(s);
+        });
+      return out;
+    }
+
+    function taskAncestors(node, nodes) {
+      const ledgerRel = String((node || {}).ledger_rel || '').trim();
+      const tid = String((node || {}).label || '').trim();
+      if (!ledgerRel || !tid) return [];
+      const parts = tid.split('.').filter((p) => String(p || '').trim());
+      if (parts.length <= 1) return [];
+      const out = [];
+      for (let i = 1; i < parts.length; i++) {
+        const aid = parts.slice(0, i).join('.');
+        const key = ledgerRel + '#' + aid;
+        const a = (nodes || {})[key];
+        if (a && String(a.kind || '') === 'task') out.push(a);
+      }
+      return out;
+    }
+
+    function mergeUpstreamFreezeChain(chainNodes) {
+      const seen = new Set();
+      const out = [];
+      (chainNodes || []).forEach((n) => {
+        splitMulti((n || {}).upstream_freeze_refs || '', FREEZE_PLACEHOLDERS).forEach((tok) => {
+          if (seen.has(tok)) return;
+          seen.add(tok);
+          out.push(tok);
+        });
+      });
+      return out;
+    }
+
+    function buildDependsOnPaths(depIds, presentLedgers) {
+      const items = [];
+      (depIds || []).forEach((dep) => {
+        const id = String(dep || '').trim().replace(/^\/+|\/+$/g, '');
+        if (!id) return;
+        const ledgerCsv = 'ledgers/' + id + '/ledger.csv';
+        if (presentLedgers && !presentLedgers.has(ledgerCsv)) return;
+        const parts = id.split('/').filter(Boolean);
+        const lane = parts[0] || '';
+        const mod = parts[parts.length - 1] || '';
+        const taskSlice = lane && mod ? ('outputs/tasks/' + lane + '/' + mod + '-task.md') : '';
+        items.push({ ledger_id: id, ledger_csv: ledgerCsv, task_slice_md: taskSlice });
+      });
+      return items;
+    }
+
+    function copyToClipboard(text) {
+      const value = String(text || '');
+      if (!value) return Promise.resolve(false);
+      if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(value).then(() => true).catch(() => false);
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Promise.resolve(!!ok);
+      } catch (err) {
+        return Promise.resolve(false);
+      }
+    }
+
+    function setDetails(node, ctx) {
+      if (!detailsEl) return;
+      clearChildren(detailsEl);
+      if (!node) {
+        const hint = document.createElement('div');
+        hint.className = 'v';
+        hint.style.color = 'var(--muted)';
+        hint.textContent = '点击节点查看详情。';
+        detailsEl.appendChild(hint);
+        return;
+      }
+      const nodes = (ctx && ctx.nodes) ? ctx.nodes : {};
+      const presentLedgers = (ctx && ctx.presentLedgers) ? ctx.presentLedgers : new Set();
+      const rows = [];
+      rows.push(...kvRow('kind', String(node.kind || '')));
+      rows.push(...kvRow('label', String(node.label || '')));
+      if (node.sublabel) rows.push(...kvRow('sublabel', String(node.sublabel || '')));
+      if (node.kind === 'task') {
+        rows.push(...kvRow('module', String(node.module || '')));
+        rows.push(...kvRow('ledger', String(node.ledger_rel || '')));
+        rows.push(...kvRow('task_id', String(node.task_id || '')));
+        rows.push(...kvRow('state', String(node.state || '')));
+        rows.push(...kvRow('notes', String(node.notes || '')));
+        rows.push(...kvRow('traceId', String(node.traceId || '')));
+        rows.push(...kvRow('REQ', String((node.req_ids || []).join(', '))));
+        rows.push(...kvRow('锚点', String((node.anchor_tokens || []).join(', '))));
+        if (node.evidence_id) rows.push(...kvRow('evidence_id', String(node.evidence_id || '')));
+
+        const ancestors = taskAncestors(node, nodes);
+        const breadcrumb = [...ancestors.map((a) => String(a.label || '').trim()).filter(Boolean), String(node.label || '').trim()]
+          .filter(Boolean)
+          .join(' > ');
+        if (breadcrumb) rows.push(...kvRowPre('breadcrumb', breadcrumb));
+
+        if (ancestors.length) {
+          const lines = ancestors.map((a) => {
+            const id = String(a.label || '').trim();
+            const st = String(a.state || '').trim();
+            const note = String(a.notes || a.sublabel || '').trim();
+            return [id, st ? ('[' + st + ']') : '', note].filter(Boolean).join(' ');
+          });
+          rows.push(...kvRowPre('ancestors', lines.join('\n')));
+        } else {
+          rows.push(...kvRow('ancestors', '（无）'));
+        }
+
+        const chainNodes = [...ancestors, node];
+        const upstream = mergeUpstreamFreezeChain(chainNodes);
+        if (upstream.length) rows.push(...kvRowPre('upstream_freeze_chain', upstream.join('\n')));
+        else rows.push(...kvRow('upstream_freeze_chain', '（无）'));
+
+        const deps = splitMulti(node.depends_on_ledgers || '', DEP_PLACEHOLDERS);
+        if (deps.length) rows.push(...kvRow('depends_on_ledgers', deps.join(' | ')));
+        else rows.push(...kvRow('depends_on_ledgers', '（无）'));
+
+        const depPaths = buildDependsOnPaths(deps, presentLedgers);
+        if (depPaths.length) {
+          const text = depPaths
+            .map((d) => `${d.ledger_id} -> ${d.ledger_csv}${d.task_slice_md ? (' ; ' + d.task_slice_md) : ''}`)
+            .join('\n');
+          rows.push(...kvRowPre('depends_on_paths', text));
+        } else {
+          rows.push(...kvRow('depends_on_paths', '（无）'));
+        }
+
+        if (node.write_scope) rows.push(...kvRow('write_scope', String(node.write_scope || '')));
+        if (node.deliverable_refs) rows.push(...kvRow('deliverable_refs', String(node.deliverable_refs || '')));
+
+        const ctxPath = String(node.context_pack_path || '').trim();
+        if (ctxPath) {
+          const wrap = document.createElement('span');
+          wrap.appendChild(codeEl(ctxPath));
+          wrap.appendChild(document.createTextNode(' '));
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = '复制';
+          btn.style.marginLeft = '6px';
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            copyToClipboard(ctxPath).then((ok) => {
+              btn.textContent = ok ? '已复制' : '复制失败';
+              setTimeout(() => { btn.textContent = '复制'; }, 1200);
+            });
+          });
+          wrap.appendChild(btn);
+          rows.push(...kvRowNodes('context_pack_path', [wrap]));
+        }
+      }
+      rows.forEach((n) => detailsEl.appendChild(n));
+    }
+
+    function setBanner() {
+      if (!banner) return;
+      const stats = DATA.stats || {};
+      const meta = DATA.meta || {};
+      const warn = !!stats.tree_topology_without_hierarchy;
+      if (!warn) {
+        banner.style.display = 'none';
+        banner.textContent = '';
+        return;
+      }
+      banner.style.display = 'block';
+      banner.textContent = '';
+      const msg = document.createElement('div');
+      msg.textContent = '当前包配置为 @plan_topology=TREE，但任务未展开层级（task_node_id 不含 "."），将按平铺展示。';
+      banner.appendChild(msg);
+      const cmd = String(stats.tree_expand_suggest_cmd || '').trim();
+      if (cmd) {
+        const code = document.createElement('code');
+        code.textContent = cmd;
+        banner.appendChild(code);
+      }
+      if (meta.plan_topology && meta.plan_topology !== 'TREE') {
+        // no-op
+      }
+    }
+
+    function buildParents(nodes) {
+      const parents = new Map();
+      Object.keys(nodes || {}).forEach((id) => {
+        const n = nodes[id] || {};
+        const children = Array.isArray(n.children) ? n.children : [];
+        children.forEach((childId) => {
+          if (!parents.has(childId)) parents.set(childId, id);
+        });
+      });
+      return parents;
+    }
+
+    function drawPath(path, cls) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      el.setAttribute('d', path);
+      el.setAttribute('class', cls);
+      edgesSvg.appendChild(el);
+    }
+
+    function render() {
+      const vm = (DATA.views || {})[state.view];
+      if (!vm || !vm.nodes) return;
+
+      const rootId = vm.root;
+      const nodes = vm.nodes;
+      const xrefEdges = Array.isArray(vm.xref_edges) ? vm.xref_edges : [];
+      const collapsed = collapsedSet(state.view);
+
+      const query = String(state.query || '').trim().toLowerCase();
+      const onlyOpen = !!state.onlyOpen && !query;
+
+      const parents = buildParents(nodes);
+      const presentLedgers = new Set();
+      Object.keys(nodes || {}).forEach((id) => {
+        const n = nodes[id] || {};
+        if (String(n.kind || '') !== 'task') return;
+        const rel = String(n.ledger_rel || '').trim();
+        if (rel) presentLedgers.add(rel);
+      });
+
+      const matches = new Set();
+      if (query) {
+        Object.keys(nodes).forEach((id) => {
+          const hay = String((nodes[id] || {}).hay || '').toLowerCase();
+          if (hay.includes(query)) matches.add(id);
+        });
+      }
+
+      const autoExpand = new Set();
+      if (query) {
+        matches.forEach((id) => {
+          let p = parents.get(id);
+          while (p) {
+            autoExpand.add(p);
+            p = parents.get(p);
+          }
+        });
+      }
+
+      const visible = new Set();
+      const visChildren = new Map();
+
+      function computeVisible(id) {
+        const node = nodes[id] || {};
+        const rawChildren = Array.isArray(node.children) ? node.children : [];
+        const isCollapsed = collapsed.has(id) && !autoExpand.has(id);
+        const children = isCollapsed ? [] : rawChildren;
+
+        const keepChildren = [];
+        let anyChildVisible = false;
+        children.forEach((cid) => {
+          if (computeVisible(cid)) {
+            keepChildren.push(cid);
+            anyChildVisible = true;
+          }
+        });
+
+        let selfVisible = true;
+        if (id === rootId) {
+          selfVisible = true;
+        } else if ((node.kind || '') === 'task') {
+          if (onlyOpen) {
+            selfVisible = !isDoneState(node.state) || anyChildVisible;
+          }
+        } else {
+          // 分组节点：即使没有 primary 子节点，也可能作为 xref 目标存在，因此默认保持可见。
+          selfVisible = true;
+        }
+
+        if (selfVisible) visible.add(id);
+        visChildren.set(id, keepChildren);
+        return selfVisible;
+      }
+
+      computeVisible(rootId);
+
+      const pos = new Map();
+      let leaf = 0;
+
+      function assign(id, depth) {
+        const children = visChildren.get(id) || [];
+        if (!children.length) {
+          pos.set(id, { x: depth * DX, y: leaf * DY });
+          leaf += 1;
+          return;
+        }
+        children.forEach((cid) => assign(cid, depth + 1));
+        const ys = children.map((cid) => (pos.get(cid) || { y: 0 }).y);
+        const yAvg = ys.reduce((a, b) => a + b, 0) / Math.max(1, ys.length);
+        pos.set(id, { x: depth * DX, y: yAvg });
+      }
+
+      assign(rootId, 0);
+
+      let maxX = 0;
+      let maxY = 0;
+      visible.forEach((id) => {
+        if (id === rootId) return;
+        const p = pos.get(id);
+        if (!p) return;
+        const x = p.x - DX + X_OFF;
+        const y = p.y + Y_OFF;
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      });
+
+      if (stage) {
+        stage.style.width = String(Math.max(600, maxX + NODE_W + X_OFF)) + 'px';
+        stage.style.height = String(Math.max(400, maxY + NODE_H + Y_OFF)) + 'px';
+      }
+
+      if (edgesSvg) {
+        edgesSvg.setAttribute('viewBox', `0 0 ${stage.clientWidth} ${stage.clientHeight}`);
+        clearChildren(edgesSvg);
+
+        visible.forEach((pid) => {
+          const children = visChildren.get(pid) || [];
+          children.forEach((cid) => {
+            if (pid === rootId) return;
+            const a = pos.get(pid);
+            const b = pos.get(cid);
+            if (!a || !b) return;
+            const ax = a.x - DX + X_OFF + NODE_W;
+            const ay = a.y + Y_OFF + NODE_H / 2;
+            const bx = b.x - DX + X_OFF;
+            const by = b.y + Y_OFF + NODE_H / 2;
+            const c = 80;
+            const d = `M ${ax} ${ay} C ${ax + c} ${ay}, ${bx - c} ${by}, ${bx} ${by}`;
+            drawPath(d, 'edge');
+          });
+        });
+
+        if (state.showXref) {
+          xrefEdges.forEach((e) => {
+            const from = String(e.from || '');
+            const to = String(e.to || '');
+            if (!from || !to) return;
+            if (!visible.has(from) || !visible.has(to)) return;
+            const a = pos.get(from);
+            const b = pos.get(to);
+            if (!a || !b) return;
+
+            const fromX = a.x - DX + X_OFF;
+            const fromY = a.y + Y_OFF + NODE_H / 2;
+            const toX = b.x - DX + X_OFF + NODE_W;
+            const toY = b.y + Y_OFF + NODE_H / 2;
+            const c = 90;
+            const d = `M ${fromX} ${fromY} C ${fromX - c} ${fromY}, ${toX + c} ${toY}, ${toX} ${toY}`;
+            drawPath(d, 'edge xref');
+          });
+        }
+      }
+
+      if (nodesDiv) {
+        clearChildren(nodesDiv);
+        visible.forEach((id) => {
+          if (id === rootId) return;
+          const node = nodes[id] || {};
+          const p = pos.get(id);
+          if (!p) return;
+
+          const el = document.createElement('div');
+          const kind = String(node.kind || 'group');
+          const classes = ['node'];
+          if (kind === 'task') classes.push('task');
+          else classes.push('group');
+
+          const stateClass = safeUpper(node.state || '') || 'UNKNOWN';
+          if (kind === 'task') classes.push('state-' + stateClass);
+
+          if (query) {
+            el.classList.toggle('match', matches.has(id));
+            el.classList.toggle('dim', !matches.has(id));
+          }
+
+          if (state.selected === id) classes.push('selected');
+
+          el.className = classes.join(' ');
+          el.style.left = String(p.x - DX + X_OFF) + 'px';
+          el.style.top = String(p.y + Y_OFF) + 'px';
+          el.dataset.id = id;
+
+          const children = visChildren.get(id) || [];
+          if (children.length) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'toggle' + (collapsed.has(id) && !autoExpand.has(id) ? ' collapsed' : '');
+            btn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (collapsed.has(id)) collapsed.delete(id);
+              else collapsed.add(id);
+              render();
+            });
+            el.appendChild(btn);
+          } else {
+            const sp = document.createElement('span');
+            sp.className = 'toggle-spacer';
+            el.appendChild(sp);
+          }
+
+          const body = document.createElement('div');
+          body.className = 'body';
+          const line1 = document.createElement('div');
+          line1.className = 'line1';
+
+          const label = document.createElement('span');
+          label.className = 'label';
+          label.textContent = String(node.label || id);
+          line1.appendChild(label);
+
+          if (kind === 'task') {
+            const badge = document.createElement('span');
+            badge.className = 'badge state-' + stateClass;
+            badge.textContent = stateClass;
+            line1.appendChild(badge);
+          }
+
+          body.appendChild(line1);
+
+          const sub = document.createElement('div');
+          sub.className = 'sublabel';
+          sub.textContent = String(node.sublabel || node.notes || '');
+          body.appendChild(sub);
+
+          if (kind === 'task' && node.task_id) {
+            const t = document.createElement('span');
+            t.className = 'taskid';
+            t.textContent = String(node.task_id || '');
+            sub.appendChild(t);
+          }
+
+          el.appendChild(body);
+
+          el.addEventListener('click', () => {
+            state.selected = id;
+            render();
+          });
+
+          nodesDiv.appendChild(el);
+        });
+      }
+
+      if (query) {
+        const first = nodesDiv ? nodesDiv.querySelector('.node.match') : null;
+        if (first) {
+          try {
+            first.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+          } catch (err) {
+            // ignore
+          }
+        }
+      }
+
+      if (state.selected && nodes[state.selected]) {
+        setDetails(nodes[state.selected], { nodes, presentLedgers });
+      } else {
+        setDetails(null, { nodes, presentLedgers });
+      }
+    }
+
+    function activeVm() {
+      return (DATA.views || {})[state.view] || {};
+    }
+
+    function applyZoom() {
+      if (!stage) return;
+      stage.style.transformOrigin = '0 0';
+      stage.style.transform = `scale(${state.zoom})`;
+      const reset = q('#zoomReset');
+      if (reset) reset.textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function syncTabs() {
+      qa('.tab').forEach((btn) => {
+        btn.classList.toggle('active', String(btn.dataset.view || '') === state.view);
+      });
+    }
+
+    function rerender() {
+      syncTabs();
+      renderSummary();
+      setBanner();
+      render();
+      applyZoom();
+    }
+
+    function bindControls() {
+      qa('.tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = String(btn.dataset.view || '').trim();
+          if (!next || next === state.view) return;
+          state.view = next;
+          state.selected = '';
+          rerender();
+        });
+      });
+
+      const search = q('#search');
+      if (search) {
+        search.addEventListener('input', () => {
+          state.query = String(search.value || '');
+          rerender();
+        });
+      }
+
+      const clearSearch = q('#clearSearch');
+      if (clearSearch) {
+        clearSearch.addEventListener('click', () => {
+          state.query = '';
+          if (search) search.value = '';
+          rerender();
+        });
+      }
+
+      const onlyOpen = q('#onlyOpen');
+      if (onlyOpen) {
+        onlyOpen.addEventListener('change', () => {
+          state.onlyOpen = !!onlyOpen.checked;
+          rerender();
+        });
+      }
+
+      const showXref = q('#showXref');
+      if (showXref) {
+        showXref.addEventListener('change', () => {
+          state.showXref = !!showXref.checked;
+          rerender();
+        });
+      }
+
+      const zoomOut = q('#zoomOut');
+      if (zoomOut) {
+        zoomOut.addEventListener('click', () => {
+          state.zoom = clamp(state.zoom - 0.1, 0.4, 2);
+          applyZoom();
+        });
+      }
+
+      const zoomIn = q('#zoomIn');
+      if (zoomIn) {
+        zoomIn.addEventListener('click', () => {
+          state.zoom = clamp(state.zoom + 0.1, 0.4, 2);
+          applyZoom();
+        });
+      }
+
+      const zoomReset = q('#zoomReset');
+      if (zoomReset) {
+        zoomReset.addEventListener('click', () => {
+          state.zoom = 1;
+          applyZoom();
+        });
+      }
+
+      const expandAll = q('#expandAll');
+      if (expandAll) {
+        expandAll.addEventListener('click', () => {
+          collapsedSet(state.view).clear();
+          rerender();
+        });
+      }
+
+      const collapseAll = q('#collapseAll');
+      if (collapseAll) {
+        collapseAll.addEventListener('click', () => {
+          const vm = activeVm();
+          const nodes = vm.nodes || {};
+          const rootId = vm.root || '';
+          const next = collapsedSet(state.view);
+          next.clear();
+          Object.keys(nodes).forEach((id) => {
+            if (id === rootId) return;
+            const children = Array.isArray((nodes[id] || {}).children) ? nodes[id].children : [];
+            if (children.length) next.add(id);
+          });
+          rerender();
+        });
+      }
+
+      const panMode = q('#panMode');
+      if (panMode && viewport) {
+        panMode.addEventListener('change', () => {
+          viewport.classList.toggle('panning', !!panMode.checked);
+        });
+
+        const drag = { active: false, x: 0, y: 0, left: 0, top: 0 };
+        viewport.addEventListener('mousedown', (ev) => {
+          if (!panMode.checked) return;
+          if (ev.target && ev.target.closest && ev.target.closest('button,input,label')) return;
+          drag.active = true;
+          drag.x = ev.clientX;
+          drag.y = ev.clientY;
+          drag.left = viewport.scrollLeft;
+          drag.top = viewport.scrollTop;
+          viewport.classList.add('dragging');
+          ev.preventDefault();
+        });
+        window.addEventListener('mousemove', (ev) => {
+          if (!drag.active) return;
+          viewport.scrollLeft = drag.left - (ev.clientX - drag.x);
+          viewport.scrollTop = drag.top - (ev.clientY - drag.y);
+        });
+        window.addEventListener('mouseup', () => {
+          if (!drag.active) return;
+          drag.active = false;
+          viewport.classList.remove('dragging');
+        });
+      }
+
+      window.addEventListener('resize', () => render());
+    }
+
+    bindControls();
+    rerender();
+  })();
+  </script>
+</body>
+</html>

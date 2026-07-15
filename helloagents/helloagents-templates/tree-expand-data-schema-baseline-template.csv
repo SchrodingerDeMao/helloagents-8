@@ -1,0 +1,12 @@
+parent_task_node_id,child_no,notes,deliverable_refs,depends_on_ledgers,upstream_freeze_refs
+SSOT-DATA-001,1,盘点表/索引/主键范围,,,
+SSOT-DATA-001,2,盘点字段/类型/约束范围,,,
+SSOT-DATA-001,3,盘点枚举/状态码与含义,,,
+SSOT-DATA-002,1,列出新增/变更字段清单与兼容策略,,,
+SSOT-DATA-002,2,补齐 schema-migration.sql 增量脚本或 NO_SCHEMA_CHANGE=YES,tracks/data/schema-migration.sql,,
+SSOT-DATA-002,3,回滚与兼容窗口策略,,,
+SSOT-DATA-003,1,字段来源与填充时机,,,
+SSOT-DATA-003,2,默认值/可编辑性/校验规则,,,
+SSOT-DATA-003,3,空值策略与展示口径,,,
+SSOT-DATA-004,1,校对引用链（requirement-source/prd）,,
+SSOT-DATA-004,2,冻结结论：变更点/不变点与风险记录,,,

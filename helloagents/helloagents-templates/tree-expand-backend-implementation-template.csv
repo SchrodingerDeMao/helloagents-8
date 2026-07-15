@@ -1,0 +1,18 @@
+parent_task_node_id,child_no,notes,deliverable_refs,depends_on_ledgers,upstream_freeze_refs
+BE-IMPL-001,1,接口清单整理与命名对齐,,,
+BE-IMPL-001,2,请求响应字段冻结表,,,
+BE-IMPL-002,1,核心查询与索引策略,,,
+BE-IMPL-002,2,批量查询避免 N+1,,,
+BE-IMPL-003,1,核心用例主链路实现,,,
+BE-IMPL-003,2,关键分支与边界处理,,,
+BE-IMPL-004,1,事务边界设计,,,
+BE-IMPL-004,2,幂等与补偿策略,,,
+BE-IMPL-005,1,权限模型与数据可见性,,,
+BE-IMPL-005,2,后端聚合口径输出,,,
+BE-IMPL-006,1,错误码清单与返回口径,,,
+BE-IMPL-006,2,输入校验与异常处理,,,
+BE-IMPL-007,1,单元测试用例补齐,,,
+BE-IMPL-007,2,集成回归点覆盖,,,
+BE-IMPL-008,1,evidence_id 证据整理,,,
+BE-IMPL-008,2,收尾与回归清单,,,
+

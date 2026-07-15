@@ -1,0 +1,7 @@
+task_node_id,ledger_id,lane,task_id,traceId,depends_on_ledgers,upstream_freeze_refs,write_scope,deliverable_refs,evidence_id,state,notes
+TEST-INT-001,test/integration-acceptance,test,L001,[?],integration/fe-be,outputs/integration/fe-be-handoff.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,补齐联调用例 test-cases 并回链 interface_id case_id evidence_id
+TEST-INT-002,test/integration-acceptance,test,L002,[?],integration/fe-be,outputs/integration/fe-be-handoff.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,执行联调步骤 test-procedure 并记录 evidence_id 从 handoff_checklist 回链
+TEST-INT-003,test/integration-acceptance,test,L003,[?],integration/fe-be,outputs/integration/fe-be-handoff.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,回归与异常态验证 含权限 空值 边界
+TEST-INT-004,test/integration-acceptance,test,L004,[?],integration/fe-be,outputs/integration/fe-be-handoff.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,"- 模块：test/integration-acceptance（联调验收 / 跨角色 UAT）
+- evidence_id：[填写]（录屏 + 关键请求/日志 + 可回放入口）
+- 结论：[GO/NO-GO]（原因一句话）"

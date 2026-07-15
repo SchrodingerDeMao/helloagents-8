@@ -1,0 +1,14 @@
+parent_task_node_id,child_no,notes,deliverable_refs,depends_on_ledgers,upstream_freeze_refs
+INT-FE-BE-001,1,补齐字段映射表 表单与展示,,,
+INT-FE-BE-001,2,补齐 contract 接口矩阵 interface_id case_id,,,
+INT-FE-BE-002,1,补齐前端 client 类型与接口封装,,,
+INT-FE-BE-002,2,对齐请求参数与响应字段,,,
+INT-FE-BE-003,1,列表与详情回显联调,,,
+INT-FE-BE-003,2,提交后回显与刷新策略,,,
+INT-FE-BE-004,1,无权限态与提示处理,,,
+INT-FE-BE-004,2,空数据与错误态处理,,,
+INT-FE-BE-005,1,联调问题列表与责任人,,,
+INT-FE-BE-005,2,契约变更流程与回归点,,,
+INT-FE-BE-006,1,整理 evidence_id 与存放路径,,,
+INT-FE-BE-006,2,handoff 交付说明收尾,,,
+

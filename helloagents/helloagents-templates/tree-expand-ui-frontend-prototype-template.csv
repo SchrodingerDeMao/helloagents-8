@@ -1,0 +1,12 @@
+parent_task_node_id,child_no,notes,deliverable_refs,depends_on_ledgers,upstream_freeze_refs
+UI-FE-PROT-001,1,定义演示路径与范围,,,
+UI-FE-PROT-001,2,确定 demo 数据口径,,,
+UI-FE-PROT-002,1,页面壳层与路由,,,
+UI-FE-PROT-002,2,布局与导航可用性,,,
+UI-FE-PROT-003,1,展示组件列表,,,
+UI-FE-PROT-003,2,静态 mock 适配层,,,
+UI-FE-PROT-004,1,静态交互壳层,,,
+UI-FE-PROT-004,2,状态覆盖与回链,,,
+UI-FE-PROT-005,1,走查与问题清单,,,
+UI-FE-PROT-005,2,证据回链与收尾,,,
+

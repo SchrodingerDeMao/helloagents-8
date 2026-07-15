@@ -1,0 +1,12 @@
+[interface]
+display_name = "HelloAgents（v9）"
+short_description = "SSOT 最少上下文 + 可选模块 + 多会话台账（ledger）执行"
+brand_color = "#22C55E"
+default_prompt = """
+优先使用 HelloAgents v9 的 SSOT 驱动工作流：先冻结 4 层最少真相源（`tracks/product/*`、`tracks/data/*`），再按意图生成可选模块与台账（`ledgers/**/ledger.csv`）；并行通过多会话“单台账认领 + write_scope”推进，不 spawn 子代理并行写入（只读检索子代理见：`helloagents-codex-adapter`）。
+
+默认按反西瓜六步收口（Pre-mortem→DoD→追溯矩阵→UAT→Release Gate→Postmortem）；如需可选硬门禁，使用：`validate_package.py --require-quality-gates`。
+
+参考入口：`references/commands.md`、`references/package.md`、`references/write-scope.md`、`references/anti-watermelon-6steps.md`。
+"""
+

@@ -1,0 +1,6 @@
+task_node_id,ledger_id,lane,task_id,traceId,depends_on_ledgers,upstream_freeze_refs,write_scope,deliverable_refs,evidence_id,state,notes
+UI-FE-PROT-001,ui/frontend-prototype,ui,L001,[?],data/schema-baseline|data/interaction-model,tracks/data/schema-baseline.md|tracks/data/interaction-model.md,[?],tracks/ui/prototype-spec.md,[?],TODO,定义“前端即原型”范围与演示路径
+UI-FE-PROT-002,ui/frontend-prototype,ui,L002,[?],data/schema-baseline|data/interaction-model,tracks/data/schema-baseline.md|tracks/data/interaction-model.md,[?],tracks/ui/prototype-spec.md,[?],TODO,页面壳层/布局/路由（demo）
+UI-FE-PROT-003,ui/frontend-prototype,ui,L003,[?],data/schema-baseline|data/interaction-model,tracks/data/schema-baseline.md|tracks/data/interaction-model.md,[?],tracks/ui/prototype-spec.md,[?],TODO,展示组件与静态 mock 适配层（仅展示，不接真实接口）
+UI-FE-PROT-004,ui/frontend-prototype,ui,L004,[?],data/schema-baseline|data/interaction-model,tracks/data/schema-baseline.md|tracks/data/interaction-model.md,[?],tracks/ui/prototype-spec.md,[?],TODO,静态交互壳层与状态覆盖（只消费 SSOT）
+UI-FE-PROT-005,ui/frontend-prototype,ui,L005,[?],data/schema-baseline|data/interaction-model,tracks/data/schema-baseline.md|tracks/data/interaction-model.md,[?],tracks/ui/prototype-spec.md,[?],TODO,原型走查与证据回链（evidence_id）

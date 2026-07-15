@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant U as 用户
+  participant FE as 前端
+  participant BE as 后端
+  U->>FE: 操作
+  FE->>BE: 请求（若有）
+  BE-->>FE: 响应（若有）
+  FE-->>U: 回显
+

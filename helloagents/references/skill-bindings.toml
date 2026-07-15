@@ -1,0 +1,54 @@
+# HelloAgents（技能名：helloagents，无后缀）- 技能联动配置（公共可扩展）
+# - “v9”仅表示本技能版本：若仓库内存在 `helloagents/SKILL.md` 则以其 `metadata.skill-version` 为准；若不存在，则以 `README-quickstart.md` 与 `references/` 的口径为准。
+# - 下方引用的 `helloagents-v9-*` 是 vendored 子技能的去重前缀，用于避免与全局同名技能冲突（如 `prd-generator`）
+#
+# 目标：
+# - 为方案包的 tasks/tracks 自动注入“建议叠加的技能清单”（仅文本联动，不会自动执行技能）。
+# - 允许后期通过修改本文件，随时叠加/新增技能绑定，而不需要改 Python 逻辑。
+#
+# 约束：
+# - 审计技能（`helloagents-v9-hello-auditkit`，以及环境中可能存在的顶层同名 `hello-auditkit`）仅作为内置审计工具按需手动使用，不允许写入任何自动绑定（会被脚本拒绝）。
+# - 本文件必须使用 UTF-8 编码。
+
+version = 1
+
+# defaults：无条件生效的基础绑定（建议只放“普适且低风险”的技能）
+[defaults]
+SKILL_BINDINGS_PRODUCT = ["helloagents-v9-prd-generator"]
+SKILL_BINDINGS_UI = ["helloagents-v9-ui-ux-pro-max"]
+SKILL_BINDINGS_FRONTEND = ["helloagents-v9-ui-ux-pro-max"]
+SKILL_BINDINGS_BACKEND = []
+SKILL_BINDINGS_INTEGRATION = ["helloagents-v9-review-general-sop"]
+SKILL_BINDINGS_TEST_FRONTEND = []
+SKILL_BINDINGS_TEST_BACKEND = []
+SKILL_BINDINGS_TEST_INTEGRATION = []
+
+# by_frontend_stack：按前端技术栈追加绑定（与 defaults 叠加）
+[by_frontend_stack.VUE]
+SKILL_BINDINGS_FRONTEND = [
+  "helloagents-v9-review-vue-frontend-sop",
+  "helloagents-v9-vue-testing-best-practices",
+]
+SKILL_BINDINGS_INTEGRATION = ["helloagents-v9-review-vue-frontend-sop"]
+SKILL_BINDINGS_TEST_FRONTEND = ["helloagents-v9-vue-testing-best-practices"]
+SKILL_BINDINGS_TEST_INTEGRATION = ["helloagents-v9-vue-testing-best-practices"]
+
+# by_frontend_stack：UNKNOWN 兜底（与 defaults 叠加）
+[by_frontend_stack.UNKNOWN]
+SKILL_BINDINGS_FRONTEND = ["helloagents-v9-review-general-sop"]
+SKILL_BINDINGS_TEST_FRONTEND = ["helloagents-v9-review-general-sop"]
+SKILL_BINDINGS_TEST_INTEGRATION = ["helloagents-v9-review-general-sop"]
+
+# by_backend_stack：按后端技术栈追加绑定（与 defaults 叠加）
+[by_backend_stack.JAVA]
+SKILL_BINDINGS_BACKEND = ["helloagents-v9-java-springboot-sop", "helloagents-v9-review-java-backend-sop"]
+SKILL_BINDINGS_INTEGRATION = ["helloagents-v9-review-java-backend-sop"]
+SKILL_BINDINGS_TEST_BACKEND = ["helloagents-v9-review-java-backend-sop"]
+SKILL_BINDINGS_TEST_INTEGRATION = ["helloagents-v9-review-java-backend-sop"]
+
+# by_backend_stack：UNKNOWN 兜底（与 defaults 叠加）
+[by_backend_stack.UNKNOWN]
+SKILL_BINDINGS_BACKEND = ["helloagents-v9-review-general-sop"]
+SKILL_BINDINGS_INTEGRATION = ["helloagents-v9-review-general-sop"]
+SKILL_BINDINGS_TEST_BACKEND = ["helloagents-v9-review-general-sop"]
+SKILL_BINDINGS_TEST_INTEGRATION = ["helloagents-v9-review-general-sop"]

@@ -1,0 +1,31 @@
+# HelloAgents v9 - Codex “只读检索子代理（前端/后端/文档）”参考配置（示例）
+#
+# 用途：
+# - v9 core 的并行策略仍然是 “多会话 + 单台账认领（ledger/write_scope）”
+# - 这里的 multi_agent 仅用于提供 2~3 个受控的“只读检索/需求澄清”子代理（前端/后端/文档分片），帮助主会话更快收敛证据与问题清单
+# - 不建议让该子代理写入或跑构建/测试（会与 v9 的 ledger 并行边界冲突）
+# - 主代理与只读子代理统一使用 GitNexus MCP 做语义定位（query/context/impact）
+#
+# 安装脚本会自动把 agent 配置复制到：`<CODEX_HOME>/agents/helloagents_v9/*.toml`
+#
+# （可选）主代理 developer_instructions 示例（便于复制粘贴）：
+# - `examples/developer-instructions-helloagents-v9-main.example.toml`
+
+[features]
+multi_agent = true
+
+[agents]
+max_threads = 3
+max_depth = 1
+
+[agents.ha_v9_research_frontend]
+description = "HelloAgents v9 前端只读检索：证据锚点 + 需求澄清问题收敛（不写入）。"
+config_file = "agents/helloagents_v9/ha-v9-research-frontend.toml"
+
+[agents.ha_v9_research_backend]
+description = "HelloAgents v9 后端只读检索：证据锚点 + 需求澄清问题收敛（不写入）。"
+config_file = "agents/helloagents_v9/ha-v9-research-backend.toml"
+
+[agents.ha_v9_research_docs]
+description = "HelloAgents v9 文档只读检索：证据锚点 + 需求澄清问题收敛（不写入）。"
+config_file = "agents/helloagents_v9/ha-v9-research-docs.toml"

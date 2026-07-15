@@ -1,0 +1,41 @@
+# HelloAgents v9 - 主代理 developer_instructions（示例）
+#
+# 用途：
+# - 方便复制粘贴到 `<CODEX_HOME>/config.toml` 顶层（与 `[features]/[agents]` 同级）。
+# - 若你的 config.toml 已存在 developer_instructions，请“合并内容”，避免重复键覆盖。
+#
+# v9 关键点：
+# - GitNexus 为代码索引与语义分析唯一主路径；会话命中 GitNexus 场景时先执行 `gitnexus-index-guard` 检测索引状态。
+# - 主代理与前后端子代理统一使用 GitNexus MCP 做语义定位（`query/context/impact`）。
+# - 仓库文件/代码结构定位默认使用 GitNexus MCP + Desktop Commander。
+# - `multi_agent`（若启用）仅用于 2~3 个只读检索子代理提速证据/澄清问题收敛。
+# - multi_agent 建议参数：`[agents].max_depth=1`（避免递归 spawn）；`[agents].max_threads` 建议=2~3。
+
+developer_instructions = """
+【强制】每次回复前先做技能匹配：优先执行全局技能 gpt-cn-skill-router，再按其路由结果执行相关技能（项目技能优先）。若路由命中 HelloAgents v9，则使用 `helloagents`。
+【默认】GitNexus 为代码索引与语义分析唯一主路径；会话命中 GitNexus 场景时先执行 `gitnexus-index-guard` 检测索引状态。
+【强制】优先根据任务意图场景选择最匹配的 MCP 服务来加快效率 MCP（为了提升效率，允许根据任务场景调用全部mcp 进行并行调用）：
+- 规划/分解复杂任务 → Sequential Thinking
+- 官方文档/API/版本差异 → Context7（先 resolve-library-id，再 get-library-docs）
+- 最新信息/官方链接/公告聚合 → grok-search（失败再 ddg-search）
+- 代码语义定位（定义/引用/实现/符号）→ GitNexus MCP（`list_repos/query/context/impact/detect_changes/rename/cypher`）
+- 仓库文件/代码结构定位 → GitNexus MCP + Desktop Commander
+- 精读/编辑文件 → Desktop Commander
+- 语义诊断/重命名/快速修复 → GitNexus + 代码修改后验证
+【兜底】只有 MCP 不可用或结果不准确才用 rg。
+
+【强制】multi_agent 自动编排（HelloAgents v9 research 口径，可选）：
+- 前提：`[features].multi_agent=true` 且已配置 roles：`ha_v9_research_frontend`/`ha_v9_research_backend`/`ha_v9_research_docs`（可选 2~3 个）。
+- 关键约束：避免递归 spawn；并行线程建议 2~3 个只读研究子代理即可。
+- 默认策略：对"开发/维护/方案包/评审/排障"等非微小任务，主代理可并行 spawn 只读研究子代理用于证据锚点与澄清问题收敛。
+- 注册边界：全体代理统一走 GitNexus，不执行其他索引注册脚本。
+- 子代理工具边界：只读子代理统一使用 GitNexus + `rg` + Desktop Commander；必要时向主代理请求代查。
+- 写入门禁：只读子代理禁止写入/禁止跑测试/构建/回归命令；任何写入任务必须回到 v9 的 ledger/write_scope（多会话认领）执行；测试/构建/回归命令只允许主代理串行执行。
+- 用户可覆盖：用户明确要求"单代理/不要多代理/关闭 multi_agent"时立即禁用本策略。
+
+【强制】HelloAgents v9 并行执行口径（主代理）：
+- v9 的正式并行执行=多会话 + ledger/write_scope（SSOT=helloagents 方案包；`LEDGER_MASTER` 下以 `ledgers/**/ledger.csv` 为主源）。
+- `multi_agent` 仅作为“受控只读检索加速器”，不参与写入，不参与 ledger 状态回写。
+
+【输出】默认简体中文；使用 MCP 时在末尾输出"工具调用简报"。
+"""

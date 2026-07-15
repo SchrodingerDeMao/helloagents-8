@@ -1,0 +1,6 @@
+task_node_id,ledger_id,lane,task_id,traceId,depends_on_ledgers,upstream_freeze_refs,write_scope,deliverable_refs,evidence_id,state,notes
+SSOT-DATA-101,data/interaction-model,data,L001,[?],data/schema-baseline,tracks/product/requirement-source.md|tracks/data/schema-baseline.md,[?],tracks/data/interaction-model.md,[?],TODO,建立读写顺序矩阵（按功能点/用例）
+SSOT-DATA-102,data/interaction-model,data,L002,[?],data/schema-baseline,tracks/product/requirement-source.md|tracks/data/schema-baseline.md,[?],tracks/data/interaction-model.md,[?],TODO,事务边界与幂等策略（含并发/重试）
+SSOT-DATA-103,data/interaction-model,data,L003,[?],data/schema-baseline,tracks/product/requirement-source.md|tracks/data/schema-baseline.md,[?],tracks/data/interaction-model.md,[?],TODO,异常与补偿策略（超时/回滚/重放）
+SSOT-DATA-104,data/interaction-model,data,L004,[?],data/schema-baseline,tracks/product/requirement-source.md|tracks/data/schema-baseline.md,[?],tracks/data/interaction-model.md,[?],TODO,状态迁移矩阵与关键不变量
+SSOT-DATA-105,data/interaction-model,data,L005,[?],data/schema-baseline,tracks/product/requirement-source.md|tracks/data/schema-baseline.md,[?],tracks/data/interaction-model.md,[?],TODO,输出并冻结 interaction-model 文档（含引用链）

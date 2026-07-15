@@ -1,0 +1,4 @@
+task_node_id,ledger_id,lane,task_id,traceId,depends_on_ledgers,upstream_freeze_refs,write_scope,deliverable_refs,evidence_id,state,notes
+META-FINAL-001,meta/final-review,meta,L001,[?],[?],tracks/product/requirement-source.md|tracks/data/schema-baseline.md|tracks/data/interaction-model.md,{{PACKAGE_PREFIX}}/tracks/acceptance/release-gate.md,tracks/acceptance/release-gate.md,[?],TODO,复跑 validate_package.py --require-finalized 并清零所有门禁问题（记录证据）
+META-FINAL-002,meta/final-review,meta,L002,[?],[?],tracks/acceptance/release-gate.md,{{PACKAGE_PREFIX}}/tracks/acceptance/release-gate.md,tracks/acceptance/release-gate.md,[?],TODO,汇总各模块交付物与 evidence_id，更新 release-gate 放行条款
+META-FINAL-003,meta/final-review,meta,L003,[?],[?],tracks/acceptance/release-gate.md,{{PACKAGE_PREFIX}}/tracks/acceptance/release-gate.md,tracks/acceptance/release-gate.md,[?],TODO,最终总验收审查结论（通过/不通过/回滚/待办）与责任人签名

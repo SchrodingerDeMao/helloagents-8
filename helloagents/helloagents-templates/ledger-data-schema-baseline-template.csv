@@ -1,0 +1,5 @@
+task_node_id,ledger_id,lane,task_id,traceId,depends_on_ledgers,upstream_freeze_refs,write_scope,deliverable_refs,evidence_id,state,notes
+SSOT-DATA-001,data/schema-baseline,data,L001,[?],,tracks/product/requirement-source.md|tracks/product/prd.md,[?],tracks/data/schema-baseline.md,[?],TODO,梳理既有真相源范围（表/字段/索引/枚举/状态）
+SSOT-DATA-002,data/schema-baseline,data,L002,[?],,tracks/product/requirement-source.md|tracks/product/prd.md,[?],tracks/data/schema-baseline.md,[?],TODO,定义增量变更与迁移策略（新增/变更/兼容/回滚）
+SSOT-DATA-003,data/schema-baseline,data,L003,[?],,tracks/product/requirement-source.md|tracks/product/prd.md,[?],tracks/data/schema-baseline.md,[?],TODO,字段责任与录入方式（来源/校验/默认值/可编辑性）
+SSOT-DATA-004,data/schema-baseline,data,L004,[?],,tracks/product/requirement-source.md|tracks/product/prd.md,[?],tracks/data/schema-baseline.md,[?],TODO,输出并冻结 schema-baseline 文档（含引用链）

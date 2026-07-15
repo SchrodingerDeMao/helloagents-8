@@ -1,0 +1,8 @@
+parent_task_node_id,child_no,notes,deliverable_refs,depends_on_ledgers,upstream_freeze_refs
+META-FINAL-001,1,复跑 require-finalized 清零问题,,,
+META-FINAL-001,2,记录门禁问题与证据,,,
+META-FINAL-002,1,汇总交付物清单,,,
+META-FINAL-002,2,汇总 evidence_id 清单,,,
+META-FINAL-003,1,写出放行结论,,,
+META-FINAL-003,2,签名与回滚策略,,,
+

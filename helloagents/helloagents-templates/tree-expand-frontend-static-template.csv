@@ -1,0 +1,14 @@
+parent_task_node_id,child_no,notes,deliverable_refs,depends_on_ledgers,upstream_freeze_refs
+FE-STATIC-001,1,新增路由与菜单项,,,
+FE-STATIC-001,2,页面容器初始化,,,
+FE-STATIC-002,1,列表与详情布局,,,
+FE-STATIC-002,2,展示组件样式与可读性,,,
+FE-STATIC-003,1,表单交互壳层与本地校验,,,
+FE-STATIC-003,2,列表筛选分页交互壳层,,,
+FE-STATIC-004,1,静态示例数据准备,,,
+FE-STATIC-004,2,占位文案与空态展示,,,
+FE-STATIC-005,1,加载态与错误态覆盖,,,
+FE-STATIC-005,2,权限态与边界态覆盖,,,
+FE-STATIC-006,1,输出交互说明草稿,,,
+FE-STATIC-006,2,交互说明冻结与回链,,,
+

@@ -1,0 +1,14 @@
+parent_task_node_id,child_no,notes,deliverable_refs,depends_on_ledgers,upstream_freeze_refs
+INT-FE-BE-MIN-001,1,补齐 interface_id method path,,,
+INT-FE-BE-MIN-001,2,补齐 traceId case_id evidence_id,,,
+INT-FE-BE-MIN-002,1,补齐联调清单条目 interface_id,,,
+INT-FE-BE-MIN-002,2,补齐证据入口 case_id evidence_id,,,
+INT-FE-BE-MIN-003,1,生成 api client 与类型,,,
+INT-FE-BE-MIN-003,2,对齐错误码与异常展示,,,
+INT-FE-BE-MIN-004,1,主链路联调 关键状态回显,,,
+INT-FE-BE-MIN-004,2,提交回显与刷新策略,,,
+INT-FE-BE-MIN-005,1,无权限与权限差异闭环,,,
+INT-FE-BE-MIN-005,2,空数据与后端错误闭环,,,
+INT-FE-BE-MIN-006,1,整理证据回放材料,,,
+INT-FE-BE-MIN-006,2,收尾与回归清单,,,
+

@@ -1,0 +1,8 @@
+parent_task_node_id,child_no,notes,deliverable_refs,depends_on_ledgers,upstream_freeze_refs
+TEST-FE-001,1,主链路用例补齐,,,
+TEST-FE-001,2,边界态用例补齐,,,
+TEST-FE-002,1,执行步骤记录,,,
+TEST-FE-002,2,证据回链与截图录屏,,,
+TEST-FE-003,1,无障碍与可用性检查,,,
+TEST-FE-003,2,边界态与权限态检查,,,
+

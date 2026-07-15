@@ -1,0 +1,7 @@
+task_node_id,ledger_id,lane,task_id,traceId,depends_on_ledgers,upstream_freeze_refs,write_scope,deliverable_refs,evidence_id,state,notes
+TEST-FE-001,test/frontend-acceptance,test,L001,[?],frontend/static,tracks/frontend/implementation-and-interaction.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,补齐前端单端用例（静态交互）
+TEST-FE-002,test/frontend-acceptance,test,L002,[?],frontend/static,tracks/frontend/implementation-and-interaction.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,执行与截图/录屏证据
+TEST-FE-003,test/frontend-acceptance,test,L003,[?],frontend/static,tracks/frontend/implementation-and-interaction.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,可用性/无障碍/边界态检查
+TEST-FE-004,test/frontend-acceptance,test,L004,[?],frontend/static,tracks/frontend/implementation-and-interaction.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,"- 模块：test/frontend-acceptance（前端单端验收）
+- evidence_id：[填写]（链接/截图/录屏/日志/回放）
+- 结论：[GO/NO-GO]（原因一句话）"

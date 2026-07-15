@@ -1,0 +1,6 @@
+task_node_id,ledger_id,lane,task_id,traceId,depends_on_ledgers,upstream_freeze_refs,write_scope,deliverable_refs,evidence_id,state,notes
+UI-PROT-001,ui/prototype,ui,L001,[?],data/schema-baseline|data/interaction-model,tracks/data/schema-baseline.md|tracks/data/interaction-model.md,[?],tracks/ui/prototype-spec.md|tracks/ui/prototype-delivery.md,[?],TODO,信息架构与页面清单（导航/路由）
+UI-PROT-002,ui/prototype,ui,L002,[?],data/schema-baseline|data/interaction-model,tracks/data/schema-baseline.md|tracks/data/interaction-model.md,[?],tracks/ui/prototype-spec.md|tracks/ui/prototype-delivery.md,[?],TODO,关键页面布局与组件列表
+UI-PROT-003,ui/prototype,ui,L003,[?],data/schema-baseline|data/interaction-model,tracks/data/schema-baseline.md|tracks/data/interaction-model.md,[?],tracks/ui/prototype-spec.md|tracks/ui/prototype-delivery.md,[?],TODO,状态与交互：加载/空/错误/权限/边界
+UI-PROT-004,ui/prototype,ui,L004,[?],data/schema-baseline|data/interaction-model,tracks/data/schema-baseline.md|tracks/data/interaction-model.md,[?],tracks/ui/prototype-spec.md|tracks/ui/prototype-delivery.md,[?],TODO,字段展示口径校验（只消费 SSOT，不反向创造字段/状态）
+UI-PROT-005,ui/prototype,ui,L005,[?],data/schema-baseline|data/interaction-model,tracks/data/schema-baseline.md|tracks/data/interaction-model.md,[?],tracks/ui/prototype-spec.md|tracks/ui/prototype-delivery.md,[?],TODO,交付物打包与验收说明（prototype-delivery）

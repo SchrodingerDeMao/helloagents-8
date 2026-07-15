@@ -1,0 +1,12 @@
+parent_task_node_id,child_no,notes,deliverable_refs,depends_on_ledgers,upstream_freeze_refs
+UI-PROT-001,1,导航与页面清单梳理,,,
+UI-PROT-001,2,路由与信息架构收敛,,,
+UI-PROT-002,1,关键页面布局草图,,,
+UI-PROT-002,2,组件清单与复用策略,,,
+UI-PROT-003,1,加载空错误权限态,,,
+UI-PROT-003,2,边界态与交互细节,,,
+UI-PROT-004,1,字段展示口径核对,,,
+UI-PROT-004,2,只消费 SSOT 回链检查,,,
+UI-PROT-005,1,交付物打包,,,
+UI-PROT-005,2,验收说明与证据入口,,,
+

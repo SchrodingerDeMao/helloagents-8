@@ -1,0 +1,7 @@
+task_node_id,ledger_id,lane,task_id,traceId,depends_on_ledgers,upstream_freeze_refs,write_scope,deliverable_refs,evidence_id,state,notes
+TEST-BE-001,test/backend-acceptance,test,L001,[?],backend/implementation,tracks/backend/api-spec.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,补齐后端单端用例（接口/事务/幂等）
+TEST-BE-002,test/backend-acceptance,test,L002,[?],backend/implementation,tracks/backend/api-spec.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,执行接口回归与记录证据
+TEST-BE-003,test/backend-acceptance,test,L003,[?],backend/implementation,tracks/backend/api-spec.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,性能/并发/异常态快检（最小）
+TEST-BE-004,test/backend-acceptance,test,L004,[?],backend/implementation,tracks/backend/api-spec.md,[?],tracks/test/test-cases.md|tracks/test/test-procedure.md,[?],TODO,"- 模块：test/backend-acceptance（后端单端验收）
+- evidence_id：[填写]（日志/请求回放/测试报告）
+- 结论：[GO/NO-GO]（原因一句话）"

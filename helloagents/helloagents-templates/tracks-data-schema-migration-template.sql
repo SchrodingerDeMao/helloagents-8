@@ -1,0 +1,18 @@
+-- 上游真相源：
+-- - tracks/data/schema-baseline.md
+-- - tracks/data/interaction-model.md
+--
+-- 规则：
+-- 1) 只要 schema-baseline 在“增量设计（冻结）”里声明了新增/变更字段，
+--    本文件必须包含对应 DDL（至少覆盖所有新增字段名）。
+-- 2) 若本需求没有任何库结构变更，请明确标记 NO_SCHEMA_CHANGE=YES。
+-- 3) 验收前（尤其是 --require-finalized）需把本文件增量同步到项目真相源 schema（如 mysql/db_schema.sql）。
+--
+-- NO_SCHEMA_CHANGE=YES
+--
+-- 示例（按需替换，不要保留示例）：
+-- ALTER TABLE your_table
+--   ADD COLUMN your_new_field VARCHAR(64) NULL COMMENT '示例字段';
+--
+-- CREATE INDEX idx_your_table_your_new_field
+--   ON your_table (your_new_field);

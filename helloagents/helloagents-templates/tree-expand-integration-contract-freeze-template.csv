@@ -1,0 +1,8 @@
+parent_task_node_id,child_no,notes,deliverable_refs,depends_on_ledgers,upstream_freeze_refs
+INT-CONTRACT-FREEZE-001,1,定义接口清单（路径/方法/权限）与范围边界,tracks/backend/api-spec.md,,
+INT-CONTRACT-FREEZE-001,2,补齐请求/响应字段与错误码（含示例）,tracks/backend/api-spec.md,,
+INT-CONTRACT-FREEZE-002,1,定义页面/路由/交互与状态口径,tracks/frontend/implementation-and-interaction.md,,
+INT-CONTRACT-FREEZE-002,2,对齐交互 -> API 映射（请求/响应字段口径）,tracks/frontend/implementation-and-interaction.md,,
+INT-CONTRACT-FREEZE-003,1,完善接口矩阵与字段映射表（contract）,tracks/integration/fe-be-contract.md,,
+INT-CONTRACT-FREEZE-003,2,冻结并标记 parallel_ready=TRUE,tracks/integration/fe-be-contract.md,,
+INT-CONTRACT-FREEZE-004,1,门禁自检与纠错：清空占位符并一致性复核,,,
